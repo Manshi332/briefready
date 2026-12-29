@@ -2,8 +2,7 @@
 
 Paste a client's request. See what is confirmed, what is unclear and what is missing, with the client's own words beside each point.
 
-<img width="1886" height="898" alt="image" src="https://github.com/user-attachments/assets/17ad3901-9293-4324-8bf6-0e132dd73438" />
-
+![The review screen, with the client's message on the left and the labelled brief on the right](docs/review.png)
 
 Built for HackTheFuture Hackathon (BuildX), Full-Stack Product Engineering track. Solo entry by Manshi Prajapati.
 
@@ -17,15 +16,18 @@ Built for HackTheFuture Hackathon (BuildX), Full-Stack Product Engineering track
 
 An AI model suggests points. Ordinary code decides the labels, and **a suggestion whose quote is not in the client's text can never be shown as Confirmed**. "Confirmed" means the client wrote it, not that it is true.
 
+**Live site:** https://briefready-mocha-five.vercel.app
+
 ## Run it
 
 Needs Node.js 22 or later.
 
 ```bash
 npm install
-cp .env.example .env.local   # then add your Groq key. The app also works without one
-npm run dev                  # http://localhost:3000
+npm run dev
 ```
+
+Then open http://localhost:3000. To use the AI, copy `.env.example` to `.env.local`, add your Groq key and restart. The app also works without a key.
 
 | Variable | Needed | Purpose |
 |---|---|---|
@@ -62,17 +64,31 @@ All in [`src/lib/engine.ts`](src/lib/engine.ts).
 
 ## Tests
 
-```bash
-npm test                  # rules and server route
-npx playwright install chromium && npm run test:e2e   # full workflow, desktop and phone, with a stand-in AI
-npm run eval              # accuracy without AI
-npm run eval -- --ai      # accuracy with AI (needs a key, takes about 12 minutes)
-npm run eval -- --plain   # the same requests through a plain AI prompt, for comparison
-```
+| Command | What it checks |
+|---|---|
+| `npm test` | Rules and server route |
+| `npm run test:e2e` | Full workflow on desktop and phone sizes, with a stand-in AI. First run `npx playwright install chromium`, or set `CHROME_PATH` to an installed Chrome |
+| `npm run eval` | Accuracy without AI |
+| `npm run eval -- --ai` | Accuracy with AI. Needs a key and takes about 12 minutes |
+| `npm run eval -- --plain` | The same requests through a plain AI prompt, for comparison |
 
 Results are written to `eval/results/`. The 15 held-out requests run only with `--holdout` and are kept for the final test.
 
-**Measured so far, 29 December 2026, 15 development requests, no AI:** 0 of 49 Confirmed labels were false, against 1 of 45 on the first run. The rules were adjusted between those runs using the same requests, so this is not independent evidence of accuracy.
+### Results on 29 December 2026
+
+| Test | Status | Result |
+|---|---|---|
+| Rules and server route | Done | 67 of 67 passed |
+| Browser workflow, desktop and phone sizes | Done | 15 of 15 passed, with a stand-in AI |
+| Automated accessibility check (axe) | Done | No failures found on either screen |
+| Accuracy without AI, 15 development requests | Done | 0 of 49 Confirmed labels were false, against 1 of 45 on the first run |
+| Live site, checked by hand | Done | One request with the real AI, one with conflicting dates and budgets, and both copy buttons |
+| **Accuracy with AI, 15 development requests** | **Remaining** | Started, but stopped by the AI provider's request limit. No result yet |
+| Plain AI prompt, for comparison | Remaining | Planned for Round 3 |
+| 15 held-out requests | Remaining | Kept unscored for the final test |
+| Screen reader, and 3 to 5 freelancers | Remaining | Planned for Round 3 |
+
+The rules were adjusted between the two no-AI runs using the same requests, so those figures are not independent evidence of accuracy.
 
 ## Privacy and security
 
@@ -83,9 +99,8 @@ Results are written to `eval/results/`. The 15 held-out requests run only with `
 
 ## Known limits
 
+- The free AI plan allows 100 requests a day. After that, the app uses word patterns and tells the user.
 - A real quote can still be attached to a wrong conclusion. That is why the quote is always visible.
 - The rules read one sentence at a time. They can miss a change of mind in a later sentence that uses different words.
 - Without AI, only common phrasings are recognised. Mixed Hindi and English has basic support.
 - The word list and patterns are made for website, app and design requests.
-
-
